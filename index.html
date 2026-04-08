@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>MRFOODIE - Food Delivery</title>
+
+<style>
+/* RESET */
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',sans-serif}
+
+/* LOGIN PAGE */
+.login-page{
+  height:100vh;
+  background:linear-gradient(135deg,#667EEA,#764BA2);
+  display:flex;justify-content:center;align-items:center;
+  padding:20px;
+}
+.login-box{
+  background:#fff;padding:30px;border-radius:20px;
+  width:100%;max-width:420px;text-align:center;
+  box-shadow:0 8px 25px rgba(0,0,0,.2);
+}
+.login-title{
+  font-size:32px;font-weight:800;color:#667EEA;margin-bottom:20px;
+}
+.login-input{
+  width:100%;padding:12px;margin:10px 0;border-radius:10px;
+  border:2px solid #ddd;font-size:16px;
+}
+.login-btn{
+  width:100%;background:#667EEA;color:#fff;border:none;padding:12px;
+  border-radius:10px;font-size:18px;font-weight:700;margin-top:10px;cursor:pointer;
+}
+.login-btn:hover{background:#5563c1}
+.login-btn:disabled{background:#999;cursor:not-allowed}
+#logoutBtn{
+  padding:8px 20px;background:#ff4757;color:#fff;border:none;
+  border-radius:20px;margin-left:20px;cursor:pointer;
+}
+
+/* YOUR ORIGINAL STYLES */
+body{background:#f8f9fa;color:#333;line-height:1.6}
+.header{background:#fff;padding:15px 20px;box-shadow:0 2px 10px rgba(0,0,0,.1);display:flex;justify-content:space-between;align-items:center}
+.logo{display:flex;align-items:center;font-size:24px;font-weight:700;color:#667eea}
+.logo-icon{width:40px;height:40px;background:linear-gradient(135deg,#667eea,#764ba2);border-radius:8px;display:flex;align-items:center;justify-content:center;margin-right:10px;color:#fff;font-size:20px}
+.nav-links{display:flex;gap:20px;align-items:center}
+.nav-links a{color:#333;text-decoration:none;padding:8px 12px;border-radius:6px;transition:all .2s}
+.nav-links a:hover{color:#667eea;background:rgba(102,126,234,.07)}
+.hero{background:linear-gradient(135deg,#667eea,#764ba2);color:#fff;padding:80px 20px;text-align:center}
+.hero h1{font-size:48px;margin-bottom:12px}
+.hero p{opacity:.95;max-width:700px;margin:0 auto 20px}
+.btn-primary{background:linear-gradient(135deg,#ff6b35,#f7931e);color:#fff;padding:12px 26px;border-radius:30px;text-decoration:none;font-weight:700;display:inline-block}
+.container{max-width:1200px;margin:20px auto;padding:0 20px}
+.filters{background:#fff;padding:18px;border-radius:12px;box-shadow:0 2px 10px rgba(0,0,0,.07);margin-bottom:22px}
+.filter-section{margin-bottom:12px}
+.filter-section h3{color:#667eea;margin-bottom:10px;font-size:16px}
+.filter-buttons{display:flex;flex-wrap:wrap;gap:10px}
+.filter-btn{padding:8px 16px;border:2px solid #667eea;background:#fff;color:#667eea;border-radius:25px;cursor:pointer;font-weight:600}
+.filter-btn.active{background:#667eea;color:#fff}
+.menu-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px}
+.menu-item{background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 4px 15px rgba(0,0,0,.08);transition:transform .18s}
+.menu-item:hover{transform:translateY(-6px)}
+.menu-item img{width:100%;height:200px;object-fit:cover}
+.menu-item-content{padding:16px}
+.menu-item h3{color:#667eea;margin-bottom:6px}
+.menu-item-footer{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.price{font-size:18px;font-weight:700;color:#667eea}
+.add-btn,.order-now-btn{border:none;padding:10px 14px;border-radius:14px;cursor:pointer;font-weight:700;transition:transform .2s, box-shadow .2s}
+.add-btn{background:#667eea;color:#fff}
+.order-now-btn{background:#ff6b35;color:#fff}
+.add-btn:hover,.order-now-btn:hover{transform:translateY(-2px);box-shadow:0 12px 25px rgba(102,126,234,.18)}
+.cart-btn{position:fixed;bottom:28px;right:28px;background:linear-gradient(135deg,#667eea,#764ba2);color:#fff;padding:14px 22px;border-radius:50px;border:none;box-shadow:0 6px 20px rgba(0,0,0,.18);font-weight:700;cursor:pointer;z-index:999}
+.cart-count{background:#ff4757;color:#fff;border-radius:50%;padding:2px 8px;margin-left:8px;font-size:13px}
+.page{display:none}
+.page.active{display:block}
+
+.menu-item{animation:fadeInUp .5s ease forwards}
+@keyframes fadeInUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+
+.quick-order-modal{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(5,10,35,.75);display:none;align-items:center;justify-content:center;z-index:1000;padding:20px}
+.quick-order-modal.active{display:flex}
+.modal-content{width:100%;max-width:520px;background:#fff;border-radius:24px;padding:28px;box-shadow:0 24px 60px rgba(0,0,0,.25);position:relative;animation:slideIn .35s ease}
+.modal-content h3{margin-bottom:16px;color:#333}
+.modal-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.modal-row.full{grid-template-columns:1fr}
+.modal-field{width:100%;padding:12px 14px;border:1px solid #dcdcdc;border-radius:14px;font-size:15px}
+.modal-actions{margin-top:22px;display:flex;gap:12px;flex-wrap:wrap}
+.modal-actions button{flex:1;min-width:140px;padding:12px 18px;border-radius:14px;font-weight:700;cursor:pointer;border:none}
+.modal-close{position:absolute;top:16px;right:16px;background:#f4f4f4;color:#333;width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 10px 24px rgba(0,0,0,.12)}
+.modal-close:hover{background:#e6e6e6}
+.order-confirmation{padding:20px 0 0}
+
+@keyframes slideIn{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+
+/* Cart page */
+.cart-page{min-height:70vh;background:#fff;padding:20px;border-radius:12px;max-width:1000px;margin:20px auto;box-shadow:0 6px 25px rgba(0,0,0,.07)}
+.cart-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;padding-bottom:12px;border-bottom:2px solid #f1f2f6}
+.back-btn{background:#667eea;color:#fff;padding:8px 16px;border-radius:25px;border:none;cursor:pointer}
+.cart-item{display:flex;gap:16px;align-items:center;padding:14px;border-radius:10px;border:1px solid #f1f2f6;margin-bottom:12px;background:#fafbff}
+.cart-item img{width:80px;height:80px;object-fit:cover;border-radius:8px}
+.quantity-btn{width:30px;height:30px;border-radius:50%;border:none;background:#667eea;color:#fff;cursor:pointer}
+.remove-btn{background:#ff4757;color:#fff;border:none;padding:8px 12px;border-radius:8px;cursor:pointer}
+.cart-total{background:linear-gradient(135deg,#667eea,#764ba2);color:#fff;padding:18px;border-radius:12px;text-align:center;margin-top:18px}
+.checkout-btn{background:#fff;color:#667eea;border:none;padding:12px 22px;border-radius:30px;font-weight:700;margin-top:10px;cursor:pointer}
+@media(max-width:768px){.menu-grid{grid-template-columns:1fr}.hero h1{font-size:32px}.nav-links{display:none}}
+</style>
+</head>
+
+<body>
+
+<!-- 🟣 LOGIN PAGE -->
+<div id="loginPage" class="login-page">
+  <div class="login-box">
+    <div class="login-title">🍽 MRFOODIE</div>
+    <input type="email" id="emailInput" placeholder="Enter Email Address" class="login-input">
+    <input type="password" id="passwordInput" placeholder="Enter Password" class="login-input">
+    <button class="login-btn" onclick="loginWithEmail()">Login</button>
+  </div>
+</div>
+
+<!-- 🟣 MAIN WEBSITE (hidden before login) -->
+<div id="mainContent" style="display:none">
+
+<header class="header">
+  <div class="logo">
+    <div class="logo-icon">🍽</div>MR.FOODIE
+  </div>
+  <button id="logoutBtn" onclick="logout()">Logout</button>
+</header>
+
+
+<!-- 🔥 HERO SECTION -->
+<section class="hero" id="top">
+  <div class="container" style="text-align:center">
+    <h1>Welcome to MR.FOODIE</h1>
+    <p>South India's finest taste delivered hot & fresh 🔥</p>
+    <a class="btn-primary" href="#menu">🍽 Order Now</a>
+  </div>
+</section>
+
+
+<!-- 🔥 MENU + FILTERS -->
+<section id="menu" class="container">
+  <div class="filters">
+    <div class="filter-section">
+      <h3>🥗 Food Type</h3>
+      <div class="filter-buttons" id="typeFilters">
+        <button class="filter-btn active" data-type="all">All</button>
+        <button class="filter-btn" data-type="veg">Vegetarian</button>
+        <button class="filter-btn" data-type="nonveg">Non-Vegetarian</button>
+      </div>
+    </div>
+    <div class="filter-section">
+      <h3>🍛 Categories</h3>
+      <div class="filter-buttons" id="categoryFilters">
+        <button class="filter-btn active" data-category="all">All</button>
+        <button class="filter-btn" data-category="dosai">Dosai</button>
+        <button class="filter-btn" data-category="parotta">Parotta</button>
+        <button class="filter-btn" data-category="leafparotta">Leaf Parotta</button>
+        <button class="filter-btn" data-category="friedrice">Fried Rice</button>
+        <button class="filter-btn" data-category="noodles">Noodles</button>
+        <button class="filter-btn" data-category="gravy">Gravy</button>
+        <button class="filter-btn" data-category="dry">Dry Items</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="menu-grid" id="menuGrid"></div>
+</section>
+
+<!-- 🛒 CART BUTTON -->
+<button class="cart-btn" id="cartButton">🛒 Cart <span id="cartCount" class="cart-count">0</span></button>
+
+<!-- 🛍 CART PAGE -->
+<div id="cartPage" class="page">
+  <div class="cart-page">
+    <div class="cart-header">
+      <button class="back-btn" id="backToMenu">← Back</button>
+      <h2>🛒 Your Cart</h2>
+    </div>
+    <div id="cartItems"></div>
+    <div class="cart-total" id="cartTotal" style="display:none">
+      <h3>Total: ₹<span id="totalAmount">0</span></h3>
+      <button class="checkout-btn" id="checkoutBtn">Proceed to Order</button>
+    </div>
+  </div>
+</div>
+
+<!-- � QUICK ORDER MODAL -->
+<div id="quickOrderModal" class="quick-order-modal">
+  <div class="modal-content">
+    <div class="modal-close" onclick="closeQuickOrder()">×</div>
+    <h3>Quick Order</h3>
+    <div style="margin-bottom:14px;">
+      <strong id="quickOrderTitle">Item name</strong>
+      <p id="quickOrderDescription" style="margin:8px 0 0;color:#555;font-size:14px;">Choose quantity and delivery details</p>
+    </div>
+    <div class="modal-row">
+      <input id="quickOrderQty" type="number" min="1" value="1" class="modal-field" placeholder="Quantity">
+      <input id="quickOrderPhone" type="tel" class="modal-field" placeholder="Phone Number">
+    </div>
+    <div class="modal-row full">
+      <input id="quickOrderName" type="text" class="modal-field" placeholder="Full Name">
+      <input id="quickOrderAddress" type="text" class="modal-field" placeholder="Delivery Address">
+    </div>
+    <div class="modal-row full">
+      <input id="quickOrderCity" type="text" class="modal-field" placeholder="City">
+      <input id="quickOrderPincode" type="text" class="modal-field" placeholder="Pincode">
+    </div>
+    <input type="hidden" id="quickOrderItemName">
+    <input type="hidden" id="quickOrderItemPrice">
+    <input type="hidden" id="quickOrderItemImage">
+    <div class="modal-actions">
+      <button type="button" class="order-now-btn" onclick="submitQuickOrder()">Confirm Order</button>
+      <button type="button" class="add-btn" onclick="closeQuickOrder()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- �📝 ORDER PAGE -->
+<div id="orderPage" class="page">
+  <div class="cart-page">
+    <div class="cart-header">
+      <button class="back-btn" id="backToCart">← Back to Cart</button>
+      <h2>📝 Order Details</h2>
+    </div>
+    <div id="orderSummary"></div>
+    <form id="orderForm">
+      <div style="margin:20px 0;">
+        <h3>Delivery Information</h3>
+        <input type="text" id="customerName" placeholder="Full Name" class="login-input" required>
+        <input type="tel" id="customerPhone" placeholder="Phone Number" class="login-input" required>
+        <textarea id="customerAddress" placeholder="Delivery Address" class="login-input" rows="3" required></textarea>
+        <input type="text" id="customerCity" placeholder="City" class="login-input" required>
+        <input type="text" id="customerPincode" placeholder="Pincode" class="login-input" required>
+      </div>
+      <div class="cart-total">
+        <h3>Total: ₹<span id="orderTotalAmount">0</span></h3>
+        <button type="submit" class="checkout-btn">Confirm Order</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- 🎉 DASHBOARD PAGE -->
+<div id="dashboardPage" class="page">
+  <div class="cart-page">
+    <div class="cart-header">
+      <button class="back-btn" id="backToMenuFromDashboard">← Back to Menu</button>
+      <h2>🎉 Order Confirmed!</h2>
+    </div>
+    <div style="text-align:center;padding:40px;">
+      <h3>Thank you for your order!</h3>
+      <p>Your delicious food will be delivered soon.</p>
+      <div id="orderConfirmationDetails" style="margin:20px 0;text-align:left;max-width:400px;margin:20px auto;"></div>
+      <button class="checkout-btn" id="orderAgainBtn">Order Again</button>
+    </div>
+  </div>
+</div>
+
+
+<script>
+/* 💥 BACKEND API CONFIGURATION */
+// Auto-detect project path (works for any subdirectory)
+const API_BASE_URL = window.location.origin + window.location.pathname.substring(0, window.location.pathname.lastIndexOf('/'));
+
+// Helper function to get auth token
+function getAuthToken() {
+  return localStorage.getItem('authToken');
+}
+
+// Helper function to make API calls
+async function apiCall(endpoint, method = 'GET', data = null) {
+  const options = {
+    method: method,
+    headers: {
+      'Content-Type': 'application/json',
+    }
+  };
+  
+  const token = getAuthToken();
+  if (token) {
+    options.headers['Authorization'] = `Bearer ${token}`;
+  }
+
+  if (data && method.toUpperCase() !== 'GET') {
+    options.body = JSON.stringify(data);
+  }
+  
+  try {
+    const response = await fetch(`${API_BASE_URL}/api/${endpoint}`, options);
+    const result = await response.json();
+    return result;
+  } catch (error) {
+    console.error('API Error:', error);
+    return { success: false, message: 'Network error occurred' };
+  }
+}
+
+/* 💥 LOGIN SYSTEM */
+async function loginWithEmail(){
+  const email = document.getElementById("emailInput").value;
+  const password = document.getElementById("passwordInput").value;
+  const loginBtn = document.querySelector('.login-btn');
+  
+  // Basic email validation
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  if(!emailRegex.test(email)){
+    alert("Please enter a valid email address");
+    return;
+  }
+  
+  // Basic password validation
+  if(password.length < 6){
+    alert("Password must be at least 6 characters");
+    return;
+  }
+  
+  // Show loading
+  loginBtn.disabled = true;
+  loginBtn.textContent = "Logging in...";
+  
+  // Call backend API
+  const result = await apiCall('login.php', 'POST', { email, password });
+  
+  if(result.success){
+    // Store token and user data
+    localStorage.setItem('authToken', result.data.token);
+    localStorage.setItem('userData', JSON.stringify(result.data.user));
+    localStorage.setItem('loggedIn', 'true');
+    
+    // Load cart from backend
+    await loadCartFromBackend();
+    
+    // Show main content
+    document.getElementById("loginPage").style.display="none";
+    document.getElementById("mainContent").style.display="block";
+  } else {
+    alert(result.message || "Login failed");
+    loginBtn.disabled = false;
+    loginBtn.textContent = "Login";
+  }
+}
+
+async function logout(){
+  const token = getAuthToken();
+  if(token){
+    await apiCall('logout.php', 'POST');
+  }
+  
+  localStorage.removeItem('loggedIn');
+  localStorage.removeItem('authToken');
+  localStorage.removeItem('userData');
+  location.reload();
+}
+
+window.onload = async ()=>{
+  const token = getAuthToken();
+  const loggedIn = localStorage.getItem("loggedIn");
+  
+  if(loggedIn === "true" && token){
+    // Verify token
+    const result = await apiCall('verify_token.php', 'GET');
+    
+    if(result.success){
+      document.getElementById("loginPage").style.display="none";
+      document.getElementById("mainContent").style.display="block";
+      // Load cart from backend
+      await loadCartFromBackend();
+    } else {
+      // Token invalid, logout
+      localStorage.removeItem('loggedIn');
+      localStorage.removeItem('authToken');
+      localStorage.removeItem('userData');
+    }
+  }
+};
+
+
+/* 💥 YOUR ORIGINAL MENU ITEMS + CART CODE (NO CHANGE) */
+let currentQuickOrderItem = null;
+const menuItems = [
+  { name: "Ghee Roast Dosai", price: 110, category: "dosai", type: "veg", image: "./MR.FOODIE - Menu_files/ghee_dosa.jpg", description: "Crispy dosai with ghee and special masala" },
+  { name: "Masala Dosai", price: 95, category: "dosai", type: "veg", image: "./MR.FOODIE - Menu_files/masal_dosa.jpg", description: "Classic dosai with potato masala filling" },
+  { name: "Chicken Dosai", price: 130, category: "dosai", type: "nonveg", image: "./MR.FOODIE - Menu_files/chicken_dosa.jpg", description: "Dosai with spicy chicken filling" },
+  { name: "Mutton Dosai", price: 160, category: "dosai", type: "nonveg", image: "./MR.FOODIE - Menu_files/mutton_dosa.jpg", description: "Dosai with tender mutton masala" },
+  { name: "Rava Dosai", price: 100, category: "dosai", type: "veg", image: "./MR.FOODIE - Menu_files/rava_dosa.jpg", description: "Crispy semolina dosai" },
+  { name: "Butter Dosai", price: 100, category: "dosai", type: "veg", image: "./MR.FOODIE - Menu_files/butter_dosa.jpg", description: "Soft dosai with butter" },
+  { name: "Noodles Dosai", price: 75, category: "dosai", type: "veg", image: "./MR.FOODIE - Menu_files/noodles_dosa.jpg", description: "Noodles and vegetables added" },
+  { name: "Plain Parotta", price: 25, category: "parotta", type: "nonveg", image: "./MR.FOODIE - Menu_files/parotta.jpg", description: "Flaky layered parotta" },
+  { name: "Egg Parotta", price: 45, category: "parotta", type: "nonveg", image: "./MR.FOODIE - Menu_files/egg_parotta.jpg", description: "Parotta with scrambled egg" },
+  { name: "Chicken Parotta", price: 80, category: "parotta", type: "nonveg", image: "./MR.FOODIE - Menu_files/chicken_parotta.jpg", description: "Parotta with chicken curry" },
+  { name: "Mutton Parotta", price: 100, category: "parotta", type: "nonveg", image: "./MR.FOODIE - Menu_files/mutton_parotta.jpeg", description: "Parotta with mutton curry" },
+  { name: "Pepper Chicken Tham Parotta", price: 180, category: "leafparotta", type: "nonveg", image: "./MR.FOODIE - Menu_files/leafparotta.jpg", description: "Leaf parotta layered with pepper chicken" },
+  { name: "Chettinad Chicken Tham Parotta", price: 180, category: "leafparotta", type: "nonveg", image: "./MR.FOODIE - Menu_files/leafparotta.jpg", description: "Leaf parotta with Chettinad chicken" },
+  { name: "Butter Chicken Tham Parotta", price: 180, category: "leafparotta", type: "nonveg", image: "./MR.FOODIE - Menu_files/leafparotta.jpg", description: "Leaf parotta with creamy butter chicken" },
+  { name: "Andhra Chicken Tham Parotta", price: 180, category: "leafparotta", type: "nonveg", image: "./MR.FOODIE - Menu_files/leafparotta.jpg", description: "Leaf parotta with spicy Andhra chicken" },
+  { name: "Mushroom Tham Parotta", price: 160, category: "leafparotta", type: "veg", image: "./MR.FOODIE - Menu_files/leafparotta.jpg", description: "Leaf parotta with sautéed mushrooms" },
+  { name: "Butter Paneer Tham Parotta", price: 160, category: "leafparotta", type: "veg", image: "./MR.FOODIE - Menu_files/leafparotta.jpg", description: "Leaf parotta with butter paneer gravy" },
+  { name: "Mushroom Manchurian Tham Parotta", price: 170, category: "leafparotta", type: "veg", image: "./MR.FOODIE - Menu_files/leafparotta.jpg", description: "Leaf parotta with mushroom manchurian" },
+  { name: "Paneer Manchurian Tham Parotta", price: 170, category: "leafparotta", type: "veg", image: "./MR.FOODIE - Menu_files/leafparotta.jpg", description: "Leaf parotta with paneer manchurian" },
+  { name: "Veg Fried Rice", price: 120, category: "friedrice", type: "veg", image: "./MR.FOODIE - Menu_files/veg_fried_rice.jpg", description: "Mixed vegetables fried rice" },
+  { name: "Chicken Fried Rice", price: 150, category: "friedrice", type: "nonveg", image: "./MR.FOODIE - Menu_files/chicken_fried_rice.jpg", description: "Chicken fried rice with vegetables" },
+  { name: "Egg Fried Rice", price: 130, category: "friedrice", type: "nonveg", image: "./MR.FOODIE - Menu_files/egg_fried_rice.jpg", description: "Egg fried rice with vegetables" },
+  { name: "Mutton Fried Rice", price: 180, category: "friedrice", type: "nonveg", image: "./MR.FOODIE - Menu_files/mutton_fried_rice.jpg", description: "Mutton fried rice with vegetables" },
+  { name: "Veg Noodles", price: 110, category: "noodles", type: "veg", image: "./MR.FOODIE - Menu_files/mutton_noodles.jpg", description: "Mixed vegetables noodles" },
+  { name: "Chicken Noodles", price: 120, category: "noodles", type: "nonveg", image: "./MR.FOODIE - Menu_files/chicken_noodles.jpg", description: "Chicken noodles with vegetables" },
+  { name: "Egg Noodles", price: 110, category: "noodles", type: "nonveg", image: "./MR.FOODIE - Menu_files/EggNoodles.webp", description: "Egg noodles with vegetables" },
+  { name: "Mutton Noodles", price: 140, category: "noodles", type: "nonveg", image: "./MR.FOODIE - Menu_files/mutton_noodles.jpg", description: "Mutton noodles with vegetables" },
+  { name: "American chop sey veg", price: 150, category: "noodles", type: "veg", image: "./MR.FOODIE - Menu_files/american_veg.jpg", description: "Fried noodles with sauce and vegetables" },
+  { name: "American chop sey nonveg", price: 170, category: "noodles", type: "nonveg", image: "./MR.FOODIE - Menu_files/american_nonveg.jpg", description: "Fried noodles with sauce, vegetables, egg" },
+  { name: "Chettinad Chicken Gravy", price: 160, category: "gravy", type: "nonveg", image: "./MR.FOODIE - Menu_files/chettinad_chicken_gravey.jpg", description: "Spicy Chettinad style chicken gravy" },
+  { name: "Butter Chicken Gravy", price: 150, category: "gravy", type: "nonveg", image: "./MR.FOODIE - Menu_files/butter_chicken_gravey.jpg", description: "Creamy tomato-based butter chicken" },
+  { name: "Pepper Chicken Gravy", price: 160, category: "gravy", type: "nonveg", image: "./MR.FOODIE - Menu_files/pepper_chicken_gravey.jpg", description: "Bold black pepper chicken gravy" },
+  { name: "Butter Paneer Gravy", price: 140, category: "gravy", type: "veg", image: "./MR.FOODIE - Menu_files/paneer_gravey.jpg", description: "Rich and creamy paneer butter masala" },
+  { name: "Kadai Chicken Gravy", price: 150, category: "gravy", type: "nonveg", image: "./MR.FOODIE - Menu_files/kadai_chicken_gravey.jpg", description: "Spiced kadai chicken with capsicum" },
+  { name: "Gobi 65", price: 80, category: "dry", type: "veg", image: "./MR.FOODIE - Menu_files/gobi65.jpg", description: "Crispy fried cauliflower 65" },
+  { name: "Mushroom 65", price: 100, category: "dry", type: "veg", image: "./MR.FOODIE - Menu_files/mushroom65.jpg", description: "Crispy fried mushroom 65" },
+  { name: "Paneer 65", price: 90, category: "dry", type: "veg", image: "./MR.FOODIE - Menu_files/paneer65.jpg", description: "Crispy fried paneer 65" }
+];
+
+const menuGrid = document.getElementById('menuGrid');
+
+function renderMenu(list) {
+  menuGrid.innerHTML = list.map(item => `
+    <div class="menu-item">
+      <img src="${item.image}" alt="${item.name}" onerror="this.src='https://via.placeholder.com/400x300?text=Food'">
+      <div class="menu-item-content">
+        <h3>${item.name}</h3>
+        <p>${item.description}</p>
+        <div class="menu-item-footer">
+          <span class="price">₹${item.price}</span>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end">
+            <button class="order-now-btn" onclick="openQuickOrder('${item.name}',${item.price},'${item.image}')">Order Now</button>
+            <button class="add-btn" onclick="addToCart('${item.name}',${item.price},'${item.image}')">Add</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+renderMenu(menuItems);
+
+/* FILTERS */
+let selectedType = 'all';
+let selectedCategory = 'all';
+
+document.querySelectorAll('#typeFilters .filter-btn').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('#typeFilters .filter-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active'); selectedType = btn.dataset.type; applyFilters();
+  });
+});
+document.querySelectorAll('#categoryFilters .filter-btn').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('#categoryFilters .filter-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active'); selectedCategory = btn.dataset.category; applyFilters();
+  });
+});
+
+function applyFilters() {
+  const filtered = menuItems.filter(item =>
+    (selectedType=='all' || item.type==selectedType) &&
+    (selectedCategory=='all' || item.category==selectedCategory)
+  );
+  renderMenu(filtered);
+}
+
+
+/* CART SYSTEM */
+let cart=[];
+let cartItemsMap = {}; // Map to store backend cart item IDs
+const cartCount=document.getElementById("cartCount");
+
+// Load cart from backend
+async function loadCartFromBackend(){
+  const result = await apiCall('cart.php', 'GET');
+  if(result.success && result.data){
+    cart = result.data.map(item => ({
+      name: item.item_name,
+      price: parseFloat(item.item_price),
+      image: item.item_image,
+      qty: item.quantity,
+      id: item.id
+    }));
+    
+    // Create map for backend IDs
+    cart.forEach(item => {
+      cartItemsMap[item.name] = item.id;
+    });
+    
+    updateCart();
+  }
+}
+
+async function addToCart(name,price,image){
+  const exist=cart.find(x=>x.name===name);
+  
+  if(exist){
+    const newQty = exist.qty + 1;
+    const result = await apiCall('cart.php', 'PUT', {
+      item_id: exist.id,
+      quantity: newQty
+    });
+    
+    if(result.success){
+      exist.qty = newQty;
+      updateCart();
+    }
+  } else {
+    const result = await apiCall('cart.php', 'POST', {
+      item_name: name,
+      item_price: price,
+      item_image: image,
+      quantity: 1
+    });
+    
+    if(result.success){
+      await loadCartFromBackend();
+    }
+  }
+}
+
+function openQuickOrder(name, price, image){
+  currentQuickOrderItem = { name, price, image };
+  document.getElementById('quickOrderModal').classList.add('active');
+  document.getElementById('quickOrderTitle').textContent = `${name} - ₹${price}`;
+  document.getElementById('quickOrderQty').value = 1;
+  document.getElementById('quickOrderName').value = localStorage.getItem('userData') ? JSON.parse(localStorage.getItem('userData')).name : '';
+  document.getElementById('quickOrderPhone').value = '';
+  document.getElementById('quickOrderAddress').value = '';
+  document.getElementById('quickOrderCity').value = '';
+  document.getElementById('quickOrderPincode').value = '';
+  document.getElementById('quickOrderItemName').value = name;
+  document.getElementById('quickOrderItemPrice').value = price;
+  document.getElementById('quickOrderItemImage').value = image;
+}
+
+function closeQuickOrder(){
+  document.getElementById('quickOrderModal').classList.remove('active');
+}
+
+async function submitQuickOrder(){
+  const name = document.getElementById('quickOrderName').value.trim();
+  const phone = document.getElementById('quickOrderPhone').value.trim();
+  const address = document.getElementById('quickOrderAddress').value.trim();
+  const city = document.getElementById('quickOrderCity').value.trim();
+  const pincode = document.getElementById('quickOrderPincode').value.trim();
+  const quantity = parseInt(document.getElementById('quickOrderQty').value, 10) || 1;
+  const itemName = document.getElementById('quickOrderItemName').value || currentQuickOrderItem?.name;
+  const itemPrice = parseFloat(document.getElementById('quickOrderItemPrice').value || currentQuickOrderItem?.price);
+  const itemImage = document.getElementById('quickOrderItemImage').value || currentQuickOrderItem?.image;
+
+  if(!itemName || !itemPrice){
+    alert('No item selected for quick order');
+    return;
+  }
+  if(!name || !phone || !address || !city || !pincode){
+    alert('Please fill all required fields');
+    return;
+  }
+  if (!quantity || quantity < 1) {
+    alert('Please enter a valid quantity');
+    return;
+  }
+
+  const orderItems = [{ name: itemName, price: itemPrice, quantity }];
+  const totalAmount = itemPrice * quantity;
+
+  const result = await apiCall('order.php', 'POST', {
+    items: orderItems,
+    total_amount: totalAmount,
+    delivery_info: { name, phone, address, city, pincode }
+  });
+
+  if(result.success){
+    closeQuickOrder();
+    showDashboard(result.data.order_id, { name, phone, address, city, pincode }, orderItems, totalAmount);
+    cart = [];
+    cartItemsMap = {};
+    updateCart();
+    renderCart();
+    alert('Order placed successfully');
+  } else {
+    alert('Order failed: ' + (result.message || 'Unknown error'));
+  }
+}
+
+function updateCart(){
+  cartCount.textContent=cart.reduce((a,b)=>a+b.qty,0);
+}
+
+function showCart(){
+  document.getElementById('cartPage').classList.add("active");
+  renderCart();
+}
+
+document.getElementById('cartButton').onclick=showCart;
+document.getElementById('backToMenu').onclick=()=>document.getElementById('cartPage').classList.remove("active");
+document.getElementById('backToCart').onclick=()=>{document.getElementById('orderPage').classList.remove("active"); document.getElementById('cartPage').classList.add("active");};
+document.getElementById('backToMenuFromDashboard').onclick=()=>{document.getElementById('dashboardPage').classList.remove("active");};
+document.getElementById('orderAgainBtn').onclick=()=>{document.getElementById('dashboardPage').classList.remove("active");};
+
+async function updateCartItemQuantity(index, newQty){
+  const item = cart[index];
+  if(!item || !item.id) return;
+  
+  if(newQty <= 0){
+    // Remove item
+    const result = await apiCall('cart.php', 'DELETE', { item_id: item.id });
+    if(result.success){
+      cart.splice(index, 1);
+      delete cartItemsMap[item.name];
+      renderCart();
+      updateCart();
+    }
+  } else {
+    // Update quantity
+    const result = await apiCall('cart.php', 'PUT', {
+      item_id: item.id,
+      quantity: newQty
+    });
+    if(result.success){
+      item.qty = newQty;
+      renderCart();
+      updateCart();
+    }
+  }
+}
+
+async function removeCartItem(index){
+  const item = cart[index];
+  if(!item || !item.id) return;
+  
+  const result = await apiCall('cart.php', 'DELETE', { item_id: item.id });
+  if(result.success){
+    cart.splice(index, 1);
+    delete cartItemsMap[item.name];
+    renderCart();
+    updateCart();
+  }
+}
+
+function showOrderPage(){
+  document.getElementById('cartPage').classList.remove("active");
+  document.getElementById('orderPage').classList.add("active");
+  renderOrderSummary();
+}
+
+function renderOrderSummary(){
+  let html="<h3>Order Summary</h3>";
+  let total=0;
+  cart.forEach((item)=>{
+    total+=item.price*item.qty;
+    html+=`<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #eee;">
+      <span>${item.name} x${item.qty}</span>
+      <span>₹${item.price*item.qty}</span>
+    </div>`;
+  });
+  html+=`<div style="display:flex;justify-content:space-between;padding:8px 0;font-weight:bold;">
+    <span>Total</span>
+    <span>₹${total}</span>
+  </div>`;
+  document.getElementById("orderSummary").innerHTML = html;
+  document.getElementById("orderTotalAmount").textContent = total;
+}
+
+// Order form submission
+document.getElementById("orderForm").onsubmit=async (e)=>{
+  e.preventDefault();
+  
+  const formData = {
+    name: document.getElementById("customerName").value,
+    phone: document.getElementById("customerPhone").value,
+    address: document.getElementById("customerAddress").value,
+    city: document.getElementById("customerCity").value,
+    pincode: document.getElementById("customerPincode").value
+  };
+  
+  // Validate form
+  if(!formData.name || !formData.phone || !formData.address || !formData.city || !formData.pincode){
+    alert("Please fill all delivery information");
+    return;
+  }
+  
+  // Prepare order data
+  const orderItems = cart.map(item => ({
+    name: item.name,
+    price: item.price,
+    quantity: item.qty
+  }));
+  
+  const totalAmount = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+  
+  // Place order via API
+  const result = await apiCall('order.php', 'POST', {
+    items: orderItems,
+    total_amount: totalAmount,
+    delivery_info: formData
+  });
+  
+  if(result.success){
+    showDashboard(result.data.order_id, formData, orderItems, totalAmount);
+    cart = [];
+    cartItemsMap = {};
+    updateCart();
+    renderCart();
+  } else {
+    alert("Order failed: " + (result.message || "Unknown error"));
+  }
+};
+
+function showDashboard(orderId, deliveryInfo, items, total){
+  document.getElementById('orderPage').classList.remove("active");
+  document.getElementById('dashboardPage').classList.add("active");
+  
+  let details = `<h4>Order ID: ${orderId}</h4>`;
+  details += `<p><strong>Delivery to:</strong> ${deliveryInfo.name}, ${deliveryInfo.phone}</p>`;
+  details += `<p><strong>Address:</strong> ${deliveryInfo.address}, ${deliveryInfo.city} - ${deliveryInfo.pincode}</p>`;
+  details += `<p><strong>Items:</strong></p><ul>`;
+  items.forEach(item => {
+    details += `<li>${item.name} x${item.quantity} - ₹${item.price * item.quantity}</li>`;
+  });
+  details += `</ul><p><strong>Total: ₹${total}</strong></p>`;
+  
+  document.getElementById("orderConfirmationDetails").innerHTML = details;
+}
+
+document.getElementById("checkoutBtn").onclick=()=>{
+  if(cart.length==0){
+    alert("Cart empty");
+    return;
+  }
+  showOrderPage();
+};
+</script>
+
+</body>
+</html>
